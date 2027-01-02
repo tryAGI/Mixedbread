@@ -209,7 +209,7 @@ namespace Mixedbread
                     {
                         __response = await HttpClient.SendAsync(
                 request: __httpRequest,
-                completionOption: global::System.Net.Http.HttpCompletionOption.ResponseContentRead,
+                completionOption: global::Mixedbread.AutoSDKRequestOptionsSupport.GetCompletionOption(clientOptions: Options, requestOptions: requestOptions, fallbackValue: global::System.Net.Http.HttpCompletionOption.ResponseContentRead),
                 cancellationToken: __effectiveCancellationToken).ConfigureAwait(false);
                     }
                     catch (global::System.Net.Http.HttpRequestException __exception)
@@ -250,6 +250,26 @@ namespace Mixedbread
                             retryDelay: __retryDelay,
                             cancellationToken: __effectiveCancellationToken).ConfigureAwait(false);
                         continue;
+                    }
+
+                    if (__response != null &&
+                        (requestOptions?.OnResponseHeadersAsync is not null ||
+                         Options.OnResponseHeadersAsync is not null))
+                    {
+                        try
+                        {
+                            await global::Mixedbread.AutoSDKRequestOptionsSupport.OnResponseHeadersAsync(
+                                clientOptions: Options,
+                                requestOptions: requestOptions,
+                                response: __response,
+                                cancellationToken: __effectiveCancellationToken).ConfigureAwait(false);
+                        }
+                        catch
+                        {
+                            __response.Dispose();
+                            __response = null;
+                            throw;
+                        }
                     }
 
                     if (__response != null &&
@@ -362,13 +382,13 @@ namespace Mixedbread
                                     if (__effectiveReadResponseAsString)
                                     {
                                         __content_307 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
-                                        __value_307 = (string?)global::System.Text.Json.JsonSerializer.Deserialize(__content_307, typeof(string), JsonSerializerContext);
+                                        __value_307 = __content_307 is not { Length: > 0 } ? null : (string?)global::System.Text.Json.JsonSerializer.Deserialize(__content_307, typeof(string), JsonSerializerContext);
                                     }
                                     else
                                     {
                                         __content_307 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
 
-                                        __value_307 = (string?)global::System.Text.Json.JsonSerializer.Deserialize(__content_307, typeof(string), JsonSerializerContext);
+                                        __value_307 = __content_307 is not { Length: > 0 } ? null : (string?)global::System.Text.Json.JsonSerializer.Deserialize(__content_307, typeof(string), JsonSerializerContext);
                                     }
                                 }
                                 catch (global::System.Exception __ex)
@@ -379,7 +399,7 @@ namespace Mixedbread
 
                                 throw global::Mixedbread.ApiException<string>.Create(
                                     statusCode: __response.StatusCode,
-                                    message: __content_307 ?? __response.ReasonPhrase ?? string.Empty,
+                                    message: __content_307 is { Length: > 0 } ? __content_307 : __response.ReasonPhrase ?? string.Empty,
                                     innerException: __exception_307,
                                     responseBody: __content_307,
                                     responseObject: __value_307,
@@ -399,13 +419,13 @@ namespace Mixedbread
                                     if (__effectiveReadResponseAsString)
                                     {
                                         __content_422 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
-                                        __value_422 = global::Mixedbread.HTTPValidationError.FromJson(__content_422, JsonSerializerContext);
+                                        __value_422 = __content_422 is not { Length: > 0 } ? null : global::Mixedbread.HTTPValidationError.FromJson(__content_422, JsonSerializerContext);
                                     }
                                     else
                                     {
                                         __content_422 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
 
-                                        __value_422 = global::Mixedbread.HTTPValidationError.FromJson(__content_422, JsonSerializerContext);
+                                        __value_422 = __content_422 is not { Length: > 0 } ? null : global::Mixedbread.HTTPValidationError.FromJson(__content_422, JsonSerializerContext);
                                     }
                                 }
                                 catch (global::System.Exception __ex)
@@ -416,7 +436,7 @@ namespace Mixedbread
 
                                 throw global::Mixedbread.ApiException<global::Mixedbread.HTTPValidationError>.Create(
                                     statusCode: __response.StatusCode,
-                                    message: __content_422 ?? __response.ReasonPhrase ?? string.Empty,
+                                    message: __content_422 is { Length: > 0 } ? __content_422 : __response.ReasonPhrase ?? string.Empty,
                                     innerException: __exception_422,
                                     responseBody: __content_422,
                                     responseObject: __value_422,
@@ -452,7 +472,7 @@ namespace Mixedbread
                                 {
                                     throw global::Mixedbread.ApiException.Create(
                                         statusCode: __response.StatusCode,
-                                        message: __content ?? __response.ReasonPhrase ?? string.Empty,
+                                        message: __content is { Length: > 0 } ? __content : __response.ReasonPhrase ?? string.Empty,
                                         innerException: __ex,
                                         responseBody: __content,
                                         responseHeaders: global::System.Linq.Enumerable.ToDictionary(
@@ -488,7 +508,7 @@ namespace Mixedbread
 
                                     throw global::Mixedbread.ApiException.Create(
                                         statusCode: __response.StatusCode,
-                                        message: __content ?? __response.ReasonPhrase ?? string.Empty,
+                                        message: __content is { Length: > 0 } ? __content : __response.ReasonPhrase ?? string.Empty,
                                         innerException: __ex,
                                         responseBody: __content,
                                         responseHeaders: global::System.Linq.Enumerable.ToDictionary(
